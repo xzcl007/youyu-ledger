@@ -10,11 +10,11 @@
 - 包名：`com.youyu.ledger`
 - 数据库：ArkData RDB，S4 安全等级，`encrypt: true`（库文件 `youyu_ledger.db`）
 - OCR：Core Vision Kit `textRecognition`（端侧，需真机）
-- 工程根目录：`E:\harmony-ai-ledger\app`
+- 工程目录：仓库内 `app/`（DevEco Studio 直接打开该目录）
 
 > 本轮已在本机用 DevEco Studio 26 自带 hvigor 6.26.22 编译通过（`assembleHap` → **BUILD SUCCESSFUL**，15s），但未配置签名证书，产出为 unsigned HAP；装机前需在 DevEco Studio 中配置自动签名。模拟器安装受宿主机虚拟化/镜像环境限制，建议直接用 Mate 80 真机调试。
-> 
-> 命令行复现：`DEVECO_SDK_HOME="D:/Huawei/DevEco Studio/sdk" "/d/Huawei/DevEco Studio/tools/hvigor/bin/hvigorw" --mode module -p module=entry@default -p product=default assembleHap --no-daemon`
+>
+> 命令行复现：`DEVECO_SDK_HOME="<DevEco Studio 安装目录>/sdk" "<DevEco Studio 安装目录>/tools/hvigor/bin/hvigorw" --mode module -p module=entry@default -p product=default assembleHap --no-daemon`（把尖括号部分换成本机路径）
 
 ## 一·五、品牌与视觉
 
@@ -71,16 +71,16 @@
 
 ## 四、关键业务规则
 
-| 规则                            | 实现位置                                            |
-| ----------------------------- | ----------------------------------------------- |
-| 金额以“分”存储，避免浮点误差               | `LedgerRepository.createTxn` / `DatabaseHelper` |
-| 转账不计收入/支出，只调整两个账户余额           | `LedgerRepository.applyBalance` / `summary`     |
-| 退款作为独立记录，按分类冲减支出，可关联原账单自动带出分类 | `LedgerRepository.summary` / `categoryStats`    |
-| 删除不物理删除，恢复时反向调整余额             | `LedgerRepository.setDeleted`                   |
-| 周期账单按“规则ID + 月份”去重            | `LedgerRepository.runDueRules`                  |
-| AI 不直接计算财务总数、不写账单             | `AiGateway` / `InsightService`                  |
-| 云端请求默认关闭，发送前可预览               | `Index.ets` 隐私面板 / `AiGateway.buildPayload`     |
-| 备份不导出应用锁 PIN 与 AI API Key     | `LedgerRepository.backupJson`                   |
+| 规则 | 实现位置 |
+|---|---|
+| 金额以“分”存储，避免浮点误差 | `LedgerRepository.createTxn` / `DatabaseHelper` |
+| 转账不计收入/支出，只调整两个账户余额 | `LedgerRepository.applyBalance` / `summary` |
+| 退款作为独立记录，按分类冲减支出，可关联原账单自动带出分类 | `LedgerRepository.summary` / `categoryStats` |
+| 删除不物理删除，恢复时反向调整余额 | `LedgerRepository.setDeleted` |
+| 周期账单按“规则ID + 月份”去重 | `LedgerRepository.runDueRules` |
+| AI 不直接计算财务总数、不写账单 | `AiGateway` / `InsightService` |
+| 云端请求默认关闭，发送前可预览 | `Index.ets` 隐私面板 / `AiGateway.buildPayload` |
+| 备份不导出应用锁 PIN 与 AI API Key | `LedgerRepository.backupJson` |
 
 ## 五、目录结构
 

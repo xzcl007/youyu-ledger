@@ -1,5 +1,9 @@
 # 有余记账（youyu）· 鸿蒙 AI 记账 App
 
+<p align="center">
+  <img src="brand/logo-512.png" width="132" alt="有余记账 logo" />
+</p>
+
 面向华为 Mate 80 的 HarmonyOS 原生记账应用：本地优先、手动 / 一句话 / 小票 OCR 录入、转账退款、周期账单、预算、统计洞察，可选云端 AI 润色（用户自填 Key，发送前预览）。
 
 - 品牌：**有余记账**，取「年年有余」；logo 为「鱼币徽章 · 浅底蓝鱼」
@@ -23,9 +27,10 @@
 3. 命令行编译：
 
 ```bash
+# 把尖括号部分换成本机 DevEco Studio 安装目录
 cd app
-export DEVECO_SDK_HOME="D:/Huawei/DevEco Studio/sdk"
-"/d/Huawei/DevEco Studio/tools/hvigor/bin/hvigorw" --mode module \
+export DEVECO_SDK_HOME="<DevEco Studio 安装目录>/sdk"
+"<DevEco Studio 安装目录>/tools/hvigor/bin/hvigorw" --mode module \
   -p module=entry@default -p product=default assembleHap --no-daemon
 ```
 

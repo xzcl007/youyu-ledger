@@ -1,0 +1,9 @@
+# 统一换行符，避免 Windows/macOS 协作时整篇文件被 CRLF 改写
+* text=auto eol=lf
+
+# 二进制资源
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.miora binary
