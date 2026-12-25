@@ -4,6 +4,10 @@
   <img src="brand/logo-512.png" width="132" alt="有余记账 logo" />
 </p>
 
+<p align="center">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-2E7CF6" alt="MIT License" /></a>
+</p>
+
 面向华为 Mate 80 的 HarmonyOS 原生记账应用：本地优先、手动 / 一句话 / 小票 OCR 录入、转账退款、周期账单、预算、统计洞察，可选云端 AI 润色（用户自填 Key，发送前预览）。
 
 - 品牌：**有余记账**，取「年年有余」；logo 为「鱼币徽章 · 浅底蓝鱼」
@@ -46,3 +50,7 @@ export DEVECO_SDK_HOME="<DevEco Studio 安装目录>/sdk"
 - 原型与决策：`m0/prototype.md`
 
 > 上架清单等本地运营文档不入库（见 `.gitignore`）。
+
+## 许可证
+
+本项目基于 [MIT License](LICENSE) 开源，Copyright © 2026 xzcl007。
