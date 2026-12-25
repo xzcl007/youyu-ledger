@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-sp-mode="scroll">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>有余记账 · 鸿蒙 AI 记账 M0 原型</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/noto-sans-sc@5.2.8/chinese-simplified-700.css">
+<style>
+:root {
+  --accent: #2e7cf6; --accent2: #1b5fd0; --accent-soft: #e8f2ff;
+  --bg: #f5f9ff; --panel: #ffffff; --text: #16233a; --muted: #607089;
+  --line: #dce7f5; --warm: #fff7dc; --lemon: #ffad4d; --expense: #ef5f4c; --income: #12b886;
+  --shadow: 0 16px 48px rgba(46,124,246,.10); --radius: 20px;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--bg); color: rgba(0,0,0,.95); font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; line-height: 1.65; -webkit-font-smoothing: antialiased; }
+button, input, textarea, select { font: inherit; }
+button { cursor: pointer; }
+button, a, input, textarea, select { -webkit-tap-highlight-color: transparent; }
+button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible, summary:focus-visible { outline: 3px solid rgba(46,124,246,.28); outline-offset: 2px; }
+a { color: var(--accent2); }
+img { max-width: 100%; height: auto; }
+.topbar { max-width: 1180px; margin: 0 auto; padding: 24px 24px 0; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.brand { display: flex; align-items: center; gap: 12px; font-family: "Noto Sans SC", sans-serif; font-weight: 700; color: var(--text); }
+.brand-mark { width: 40px; height: 40px; border-radius: 12px; background: linear-gradient(135deg, #64c2ff, #3a8bf8); color: #fff; display: grid; place-items: center; font-size: 19px; overflow: hidden; }
+.brand-mark img { width: 100%; height: 100%; display: block; object-fit: cover; }
+.app-head-left { display: flex; align-items: center; gap: 10px; }
+.app-logo { width: 32px; height: 32px; border-radius: 9px; display: block; }
+.status-pill { display: inline-flex; align-items: center; min-height: 32px; padding: 4px 12px; border-radius: 999px; background: var(--accent-soft); color: var(--accent2); font-size: 12px; font-weight: 600; }
+.hero { max-width: 1180px; margin: 0 auto; padding: 48px 24px 32px; display: grid; grid-template-columns: 1.4fr 1fr; gap: 48px; align-items: end; }
+.eyebrow { color: var(--accent); font-size: 13px; font-weight: 700; letter-spacing: .08em; margin: 0 0 8px; }
+.hero h1 { font-family: "Noto Sans SC", sans-serif; font-size: clamp(30px, 4vw, 48px); line-height: 1.18; letter-spacing: -.03em; margin: 0 0 16px; color: var(--text); }
+.hero p { margin: 0; color: var(--muted); max-width: 640px; }
+.hero-note { border-left: 3px solid var(--lemon); padding: 8px 0 8px 16px; color: var(--text); font-size: 14px; }
+.wrap { max-width: 1180px; margin: 0 auto; padding: 0 24px 80px; }
+.prototype-grid { display: grid; grid-template-columns: minmax(340px, 430px) minmax(0, 1fr); gap: 32px; align-items: start; margin-bottom: 56px; }
+.prototype-panel { background: var(--panel); border: 1px solid var(--line); border-radius: 28px; padding: 24px; box-shadow: var(--shadow); }
+.prototype-heading { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 16px; }
+.prototype-heading h2 { font-family: "Noto Sans SC", sans-serif; font-size: 20px; margin: 0; color: var(--text); }
+.prototype-heading span { color: var(--muted); font-size: 12px; }
+.phone { width: 100%; max-width: 390px; height: 740px; margin: 0 auto; position: relative; overflow: hidden; border: 7px solid #1c2b4a; border-radius: 38px; background: #f4f8ff; color: var(--text); box-shadow: 0 12px 32px rgba(20,60,140,.16); }
+.phone-status { height: 30px; display: flex; align-items: center; justify-content: space-between; padding: 0 20px; font-size: 11px; color: #5d6f8c; background: #f4f8ff; }
+.phone-status .status-icons { letter-spacing: 3px; }
+.app-header { height: 54px; padding: 0 18px; display: flex; align-items: center; justify-content: space-between; background: #f4f8ff; }
+.app-title { font-size: 19px; font-weight: 700; }
+.app-subtitle { font-size: 11px; color: var(--muted); }
+.icon-btn { width: 44px; height: 44px; border: 0; border-radius: 50%; background: transparent; color: var(--text); display: grid; place-items: center; }
+.icon-btn:hover, .icon-btn:active { background: #e6f0ff; }
+.icon { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.app-scroll { position: absolute; top: 84px; bottom: 70px; left: 0; right: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
+.app-scroll::-webkit-scrollbar { display: none; }
+.app-view { display: none; padding: 8px 16px 24px; }
+.app-view.active { display: block; }
+.balance-card { background: #1b4bc2; color: #fff; border-radius: 22px; padding: 20px; }
+.balance-label { color: rgba(255,255,255,.68); font-size: 12px; }
+.balance-value { font-size: 31px; line-height: 1.3; font-weight: 700; letter-spacing: -.03em; font-variant-numeric: tabular-nums; margin: 4px 0 16px; }
+.balance-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.balance-row span { display: block; font-size: 11px; color: rgba(255,255,255,.65); }
+.balance-row strong { display: block; margin-top: 2px; font-size: 15px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.quick-label { display: flex; justify-content: space-between; align-items: center; margin: 18px 2px 8px; }
+.quick-label h3, .section-mini h3 { font-size: 14px; margin: 0; }
+.quick-label span { font-size: 11px; color: var(--muted); }
+.quick-actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.quick-action { min-height: 72px; padding: 10px 4px; border: 1px solid #d9e6fb; border-radius: 16px; background: #fff; color: var(--text); }
+.quick-action:hover, .quick-action:active { border-color: var(--accent); background: var(--accent-soft); }
+.quick-action .qa-icon { display: grid; place-items: center; width: 28px; height: 28px; margin: 0 auto 4px; border-radius: 9px; background: var(--accent-soft); color: var(--accent2); }
+.quick-action span:last-child { font-size: 12px; }
+.budget-card, .insight-card, .setting-card { background: #fff; border: 1px solid #e1ecfa; border-radius: 16px; padding: 14px; margin-top: 12px; }
+.budget-top { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; }
+.budget-top strong { font-variant-numeric: tabular-nums; }
+.progress { height: 7px; border-radius: 999px; background: #e6f0ff; overflow: hidden; margin: 10px 0 6px; }
+.progress > span { display: block; height: 100%; border-radius: inherit; background: var(--accent); transition: width .25s ease; }
+.budget-foot { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); }
+.section-mini { margin-top: 18px; }
+.section-mini-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+.text-btn { min-height: 44px; border: 0; background: transparent; color: var(--accent2); padding: 0 4px; font-size: 12px; }
+.transaction-list { display: grid; gap: 4px; }
+.transaction { width: 100%; min-height: 58px; display: grid; grid-template-columns: 38px 1fr auto; align-items: center; gap: 10px; padding: 7px 2px; border: 0; border-bottom: 1px solid #e9f0fb; background: transparent; color: var(--text); text-align: left; }
+.transaction:hover, .transaction:active { background: #eaf3ff; border-radius: 10px; }
+.tx-icon { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 12px; background: #eaf3ff; color: var(--accent2); font-size: 13px; }
+.tx-title { font-size: 13px; font-weight: 600; }
+.tx-meta { font-size: 10px; color: var(--muted); margin-top: 1px; }
+.tx-amount { font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tx-amount.income { color: var(--income); }
+.filter-row { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 10px; scrollbar-width: none; }
+.filter-chip { flex: 0 0 auto; min-height: 36px; padding: 6px 14px; border-radius: 999px; border: 1px solid #d6e4f7; background: #fff; color: var(--muted); font-size: 12px; }
+.filter-chip.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+.month-summary { display: flex; align-items: baseline; justify-content: space-between; padding: 12px 2px; }
+.month-summary strong { font-size: 23px; font-variant-numeric: tabular-nums; }
+.month-summary span { font-size: 11px; color: var(--muted); }
+.date-group { margin: 12px 0 4px; color: var(--muted); font-size: 11px; }
+.ai-hero { background: var(--accent-soft); border: 1px solid #c9defa; border-radius: 20px; padding: 18px; }
+.ai-kicker { display: flex; align-items: center; gap: 6px; color: var(--accent2); font-size: 11px; font-weight: 700; }
+.ai-hero h3 { font-size: 18px; line-height: 1.45; margin: 8px 0; }
+.ai-hero p { color: #4a6080; font-size: 12px; margin: 0 0 10px; }
+.evidence-btn { width: 100%; min-height: 44px; border: 0; border-radius: 12px; background: var(--accent); color: #fff; font-size: 12px; }
+.evidence-btn:hover, .evidence-btn:active { background: var(--accent2); }
+.metric-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+.metric { padding: 12px; border-radius: 14px; background: #fff; border: 1px solid #e1ecfa; }
+.metric span { display: block; font-size: 10px; color: var(--muted); }
+.metric strong { font-size: 17px; font-variant-numeric: tabular-nums; }
+.bars { margin-top: 16px; padding: 16px; background: #fff; border: 1px solid #e1ecfa; border-radius: 16px; }
+.bars h3 { font-size: 13px; margin: 0 0 12px; }
+.bar-row { display: grid; grid-template-columns: 58px 1fr 52px; gap: 8px; align-items: center; margin: 10px 0; font-size: 11px; }
+.bar-track { height: 8px; border-radius: 99px; background: #edf3fe; overflow: hidden; }
+.bar-track span { display: block; height: 100%; border-radius: inherit; background: var(--accent); }
+.bar-row strong { text-align: right; font-weight: 500; font-variant-numeric: tabular-nums; }
+.local-note { display: flex; gap: 8px; margin-top: 12px; padding: 10px 12px; border-radius: 12px; background: #eaf3ff; color: var(--muted); font-size: 10px; }
+.privacy-hero { padding: 18px; background: #1b4bc2; color: #fff; border-radius: 20px; }
+.privacy-hero h3 { margin: 4px 0; font-size: 18px; }
+.privacy-hero p { margin: 4px 0 0; color: rgba(255,255,255,.7); font-size: 11px; }
+.setting-row { width: 100%; min-height: 54px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 0; border: 0; border-bottom: 1px solid #e9f0fb; background: transparent; color: var(--text); text-align: left; }
+.setting-row:last-child { border-bottom: 0; }
+.setting-row strong { display: block; font-size: 13px; }
+.setting-row small { display: block; color: var(--muted); font-size: 10px; }
+.setting-value { color: var(--muted); font-size: 11px; white-space: nowrap; }
+.switch { width: 46px; height: 26px; border-radius: 999px; padding: 3px; background: #c7d9f6; border: 0; flex: 0 0 auto; }
+.switch::after { content: ""; display: block; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: transform .2s ease; }
+.switch.on { background: var(--accent); }
+.switch.on::after { transform: translateX(20px); }
+.bottom-nav { position: absolute; left: 0; right: 0; bottom: 0; height: 70px; display: grid; grid-template-columns: repeat(4, 1fr); background: rgba(255,255,255,.97); border-top: 1px solid #d9e6fb; padding-bottom: 4px; z-index: 4; }
+.nav-btn { border: 0; background: transparent; color: #8296b5; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 10px; min-height: 54px; }
+.nav-btn.active { color: var(--accent2); }
+.nav-btn .icon { width: 20px; height: 20px; }
+.sheet-backdrop { position: absolute; inset: 0; background: rgba(12,24,48,.42); opacity: 0; pointer-events: none; transition: opacity .2s ease; z-index: 10; }
+.sheet-backdrop.open { opacity: 1; pointer-events: auto; }
+.sheet { position: absolute; left: 0; right: 0; bottom: 0; max-height: 88%; overflow-y: auto; padding: 10px 18px 22px; border-radius: 24px 24px 0 0; background: #fff; transform: translateY(102%); transition: transform .24s ease; }
+.sheet-backdrop.open .sheet { transform: translateY(0); }
+.sheet-handle { width: 36px; height: 4px; background: #d5e2f5; border-radius: 99px; margin: 0 auto 8px; }
+.sheet-head { display: flex; align-items: center; justify-content: space-between; min-height: 44px; }
+.sheet-head h3 { margin: 0; font-size: 17px; }
+.sheet-close { width: 44px; height: 44px; border: 0; background: transparent; color: var(--muted); font-size: 23px; }
+.sheet-panel { display: none; }
+.sheet-panel.active { display: block; }
+.type-segment { display: grid; grid-template-columns: repeat(3, 1fr); background: #edf3fe; padding: 4px; border-radius: 12px; margin: 8px 0 14px; }
+.type-segment button { min-height: 36px; border: 0; border-radius: 9px; color: var(--muted); background: transparent; font-size: 12px; }
+.type-segment button.active { background: #fff; color: var(--accent2); font-weight: 600; }
+.amount-input { width: 100%; border: 0; border-bottom: 1px solid #dde8f8; background: transparent; color: var(--text); font-size: 32px; font-weight: 700; padding: 8px 0 12px; font-variant-numeric: tabular-nums; }
+.field { margin-top: 12px; }
+.field label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 5px; }
+.field input, .field select, .field textarea { width: 100%; min-height: 44px; border: 1px solid #d6e4f7; border-radius: 11px; background: #f7faff; color: var(--text); padding: 9px 11px; font-size: 13px; }
+.field textarea { min-height: 78px; resize: vertical; }
+.field-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.primary-btn { width: 100%; min-height: 46px; margin-top: 16px; border: 0; border-radius: 13px; background: var(--accent); color: #fff; font-weight: 600; }
+.primary-btn:hover, .primary-btn:active { background: var(--accent2); }
+.secondary-btn { width: 100%; min-height: 44px; margin-top: 8px; border: 1px solid #d6e4f7; border-radius: 13px; background: #fff; color: var(--text); }
+.secondary-btn:hover, .secondary-btn:active { background: #eaf3ff; }
+.parse-result, .receipt-result { display: none; margin-top: 12px; padding: 14px; border: 1px solid #c9defa; border-radius: 14px; background: var(--accent-soft); }
+.parse-result.visible, .receipt-result.visible { display: block; }
+.result-line { display: flex; justify-content: space-between; gap: 12px; padding: 5px 0; font-size: 12px; }
+.result-line span { color: var(--muted); }
+.confidence { color: var(--accent2); font-size: 11px; }
+.receipt-sample { margin: 12px auto; width: 82%; padding: 16px; border: 1px dashed #bcd3f5; background: #fff9e6; text-align: center; color: #5e6f8c; font-family: monospace; font-size: 11px; line-height: 1.8; }
+.privacy-list { margin: 12px 0; padding: 0; list-style: none; }
+.privacy-list li { padding: 8px 0; border-bottom: 1px solid #e9f0fb; font-size: 12px; }
+.privacy-list li::before { content: "✓"; color: var(--accent); margin-right: 8px; }
+.privacy-list li.excluded::before { content: "—"; color: var(--muted); }
+.detail-amount { font-size: 30px; font-weight: 700; text-align: center; margin: 12px 0; }
+.toast { position: absolute; left: 50%; bottom: 86px; transform: translate(-50%, 16px); max-width: 85%; padding: 9px 14px; border-radius: 999px; background: #153a8f; color: #fff; font-size: 11px; opacity: 0; pointer-events: none; transition: .2s ease; z-index: 20; white-space: nowrap; }
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+.review-panel { display: grid; gap: 16px; }
+.review-intro { background: #1b4bc2; color: #fff; border-radius: 24px; padding: 28px; }
+.review-intro .eyebrow { color: #a9cdff; }
+.review-intro h2 { font-family: "Noto Sans SC", sans-serif; font-size: 26px; line-height: 1.35; margin: 0 0 12px; }
+.review-intro p { color: rgba(255,255,255,.72); font-size: 14px; margin: 0; }
+.review-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 24px; }
+.review-stats strong { display: block; font-size: 25px; font-variant-numeric: tabular-nums; }
+.review-stats span { color: rgba(255,255,255,.62); font-size: 11px; }
+.review-card { background: var(--panel); border: 1px solid var(--line); border-radius: 20px; padding: 24px; }
+.review-card h3 { font-family: "Noto Sans SC", sans-serif; color: var(--text); font-size: 17px; margin: 0 0 12px; }
+.check-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+.check-list li { display: flex; gap: 10px; align-items: flex-start; font-size: 13px; }
+.check-list li::before { content: ""; width: 18px; height: 18px; flex: 0 0 auto; margin-top: 3px; border-radius: 50%; background: var(--accent-soft); border: 1px solid #b9d3fb; }
+.flow-list { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.flow-item { padding: 12px; background: #f2f7ff; border-radius: 12px; font-size: 12px; color: var(--text); }
+.flow-item b { display: block; color: var(--accent2); margin-bottom: 3px; }
+.review-warning { background: var(--warm); border-color: #fff0bf; }
+.review-warning p { margin: 0; color: #7a6630; font-size: 13px; }
+.block-card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 32px; margin: 24px 0; box-shadow: 0 8px 24px rgba(22,50,100,.04); }
+.block-card h2 { font-family: "Noto Sans SC", sans-serif; font-size: 24px; line-height: 1.35; letter-spacing: -.02em; margin: 0 0 16px; color: var(--text); }
+.block-card p, .block-card li { color: #3a4d6b; font-size: 14px; }
+.block-card ul, .block-card ol { padding-left: 22px; }
+.block-card li { margin: 8px 0; }
+.table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th, td { padding: 12px 14px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; min-width: 110px; }
+th { background: #eaf2ff; color: var(--accent2); font-weight: 700; }
+tr:last-child td { border-bottom: 0; }
+td { color: #3d5273; }
+footer { text-align: center; color: var(--muted); font-size: 12px; padding: 32px 0 0; }
+.reveal { opacity: 0; transform: translateY(16px); transition: opacity .5s ease, transform .5s ease; }
+.reveal.in { opacity: 1; transform: none; }
+@media (max-width: 900px) {
+  .hero { grid-template-columns: 1fr; gap: 16px; }
+  .prototype-grid { grid-template-columns: 1fr; }
+  .prototype-panel { max-width: 480px; width: 100%; margin: 0 auto; }
+}
+@media (max-width: 640px) {
+  .topbar { padding: 16px 16px 0; }
+  .hero { padding: 32px 16px 24px; }
+  .wrap { padding: 0 16px 56px; }
+  .prototype-grid { gap: 16px; margin-bottom: 32px; }
+  .prototype-panel { padding: 12px; border-radius: 24px; }
+  .prototype-heading { padding: 4px 4px 0; }
+  .phone { max-width: 100%; height: 700px; border-width: 4px; border-radius: 30px; }
+  .review-intro, .review-card, .block-card { padding: 24px 20px; }
+  .flow-list { grid-template-columns: 1fr; }
+  .review-stats { gap: 8px; }
+  .review-stats strong { font-size: 22px; }
+  .status-pill { font-size: 11px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .reveal { opacity: 1; transform: none; transition: none; }
+  .sheet, .sheet-backdrop, .toast, .switch::after { transition: none; }
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9.5V21h13V9.5M9 21v-7h6v7"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13"/><path d="M3 6h.01M3 12h.01M3 18h.01"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c.8-4.5 3.5-7 8-7s7.2 2.5 8 7"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-text" viewBox="0 0 24 24"><path d="M4 5h16v12H9l-5 4V5Z"/><path d="M8 9h8M8 13h5"/></symbol>
+  <symbol id="i-camera" viewBox="0 0 24 24"><path d="M3 7h4l2-3h6l2 3h4v13H3V7Z"/><circle cx="12" cy="13" r="4"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="m12 2 1.7 5.3L19 9l-5.3 1.7L12 16l-1.7-5.3L5 9l5.3-1.7L12 2Z"/><path d="m19 15 .8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15Z"/></symbol>
+</svg>
+<header class="topbar">
+  <div class="brand"><span class="brand-mark"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIiB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSLmnInkvZnorrDotKYgbG9nb++8muS8mua4uOeahOmTnOmSsSI+DQogIDx0aXRsZT7mnInkvZnorrDotKYgwrcg6bG85biB5b6956ugPC90aXRsZT4NCiAgPGRlZnM+DQogICAgPG1hc2sgaWQ9Inl1LWN1dCI+DQogICAgICA8IS0tIOeZveiJsuS/neeVme+8jOm7keiJsuS4uuWchuinkuaWueWtlCAtLT4NCiAgICAgIDxyZWN0IHdpZHRoPSI1MTIiIGhlaWdodD0iNTEyIiByeD0iMTE4IiBmaWxsPSIjRkZGRkZGIi8+DQogICAgICA8cmVjdCB4PSIyMDEuNSIgeT0iMjMyLjkiIHdpZHRoPSI0Ni4wIiBoZWlnaHQ9IjQ2LjAiIHJ4PSIxMi4wIiBmaWxsPSIjMDAwMDAwIi8+DQogICAgPC9tYXNrPg0KICA8L2RlZnM+DQoNCiAgPCEtLSDmtYXok53lvr3nq6DlupXvvIjlubPpnaLpo47moLzvvJrml6DmuJDlj5jjgIHml6DmipXlvbHjgIHml6Dpq5jlhYnvvIkgLS0+DQogIDxyZWN0IHdpZHRoPSI1MTIiIGhlaWdodD0iNTEyIiByeD0iMTE4IiBmaWxsPSIjRThGMkZGIi8+DQoNCiAgPGcgZmlsbD0iIzJFN0NGNiIgbWFzaz0idXJsKCN5dS1jdXQpIj4NCiAgICA8IS0tIOmxvOi6qyA9IOmTnOmSsSAtLT4NCiAgICA8ZWxsaXBzZSBjeD0iMjI0LjUiIGN5PSIyNTUuOSIgcng9IjExNC4wIiByeT0iOTguMCIvPg0KICAgIDwhLS0g5ZyG5ram6bK45bC+IC0tPg0KICAgIDxwYXRoIGQ9Ik0zMDQuNSAyNTUuOSBDMzIyLjkgMjM5LjggMzQ4LjIgMjE2LjggMzcxLjIgMTg5LjIgQzM4Mi43IDE3My4xIDQwMy40IDE3Ny43IDQwMS4xIDE5OC40IEMzOTQuMiAyMjguMyAzODUuMCAyNDYuNyAzNzMuNSAyNTUuOSBDMzg1LjAgMjY1LjEgMzk0LjIgMjgzLjUgNDAxLjEgMzEzLjQgQzQwMy40IDMzNC4wIDM4Mi43IDMzOC42IDM3MS4yIDMyMi42IEMzNDguMiAyOTQuOSAzMjIuOSAyNzEuOSAzMDQuNSAyNTUuOSBaIi8+DQogIDwvZz4NCg0KICA8IS0tIOW5s+a2gueQpeePgOapmemxvOecvCAtLT4NCiAgPGNpcmNsZSBjeD0iMjc2LjUiIGN5PSIyMTMuOSIgcj0iMTUuMCIgZmlsbD0iI0ZGOUYyRSIvPg0KPC9zdmc+DQo=" alt="有余记账 logo"></span><span>有余记账 · 产品原型</span></div>
+  <span class="status-pill">M0 待确认</span>
+</header>
+<section class="hero">
+  <div>
+    <p class="eyebrow">HARMONYOS · PERSONAL LEDGER</p>
+    <h1>把账记准，再把消费看明白。</h1>
+    <p>面向华为 Mate 80 的鸿蒙原生 AI 记账应用。此版本用于确认页面、交互和数据边界，不连接真实账户，不保存输入内容。</p>
+  </div>
+  <div class="hero-note">建议先在左侧手机中完成一次记账，再查看 AI 洞察和隐私预览；右侧与下方是本次评审范围。</div>
+</section>
+<main class="wrap">
+<section class="prototype-grid" aria-label="可点击产品原型与评审摘要">
+  <div class="prototype-panel">
+    <div class="prototype-heading"><h2>可点击原型</h2><span>虚构数据 · 刷新后还原</span></div>
+    <div class="phone" id="phone">
+      <div class="phone-status"><span>09:41</span><span class="status-icons">● ◒ ▰</span></div>
+      <div class="app-header">
+        <div class="app-head-left"><img class="app-logo" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIiB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSLmnInkvZnorrDotKYgbG9nb++8muS8mua4uOeahOmTnOmSsSI+DQogIDx0aXRsZT7mnInkvZnorrDotKYgwrcg6bG85biB5b6956ugPC90aXRsZT4NCiAgPGRlZnM+DQogICAgPG1hc2sgaWQ9Inl1LWN1dCI+DQogICAgICA8IS0tIOeZveiJsuS/neeVme+8jOm7keiJsuS4uuWchuinkuaWueWtlCAtLT4NCiAgICAgIDxyZWN0IHdpZHRoPSI1MTIiIGhlaWdodD0iNTEyIiByeD0iMTE4IiBmaWxsPSIjRkZGRkZGIi8+DQogICAgICA8cmVjdCB4PSIyMDEuNSIgeT0iMjMyLjkiIHdpZHRoPSI0Ni4wIiBoZWlnaHQ9IjQ2LjAiIHJ4PSIxMi4wIiBmaWxsPSIjMDAwMDAwIi8+DQogICAgPC9tYXNrPg0KICA8L2RlZnM+DQoNCiAgPCEtLSDmtYXok53lvr3nq6DlupXvvIjlubPpnaLpo47moLzvvJrml6DmuJDlj5jjgIHml6DmipXlvbHjgIHml6Dpq5jlhYnvvIkgLS0+DQogIDxyZWN0IHdpZHRoPSI1MTIiIGhlaWdodD0iNTEyIiByeD0iMTE4IiBmaWxsPSIjRThGMkZGIi8+DQoNCiAgPGcgZmlsbD0iIzJFN0NGNiIgbWFzaz0idXJsKCN5dS1jdXQpIj4NCiAgICA8IS0tIOmxvOi6qyA9IOmTnOmSsSAtLT4NCiAgICA8ZWxsaXBzZSBjeD0iMjI0LjUiIGN5PSIyNTUuOSIgcng9IjExNC4wIiByeT0iOTguMCIvPg0KICAgIDwhLS0g5ZyG5ram6bK45bC+IC0tPg0KICAgIDxwYXRoIGQ9Ik0zMDQuNSAyNTUuOSBDMzIyLjkgMjM5LjggMzQ4LjIgMjE2LjggMzcxLjIgMTg5LjIgQzM4Mi43IDE3My4xIDQwMy40IDE3Ny43IDQwMS4xIDE5OC40IEMzOTQuMiAyMjguMyAzODUuMCAyNDYuNyAzNzMuNSAyNTUuOSBDMzg1LjAgMjY1LjEgMzk0LjIgMjgzLjUgNDAxLjEgMzEzLjQgQzQwMy40IDMzNC4wIDM4Mi43IDMzOC42IDM3MS4yIDMyMi42IEMzNDguMiAyOTQuOSAzMjIuOSAyNzEuOSAzMDQuNSAyNTUuOSBaIi8+DQogIDwvZz4NCg0KICA8IS0tIOW5s+a2gueQpeePgOapmemxvOecvCAtLT4NCiAgPGNpcmNsZSBjeD0iMjc2LjUiIGN5PSIyMTMuOSIgcj0iMTUuMCIgZmlsbD0iI0ZGOUYyRSIvPg0KPC9zdmc+DQo=" alt=""><div><div class="app-title" id="app-title">有余记账</div><div class="app-subtitle" id="app-subtitle">12 月 · 本地账本</div></div></div>
+        <button class="icon-btn" aria-label="账本已加密" data-action="lock"><svg class="icon"><use href="#i-lock"/></svg></button>
+      </div>
+      <div class="app-scroll" id="app-scroll">
+        <section class="app-view active" data-view="home" aria-label="首页">
+          <div class="balance-card">
+            <div class="balance-label">本月结余</div>
+            <div class="balance-value" id="balance-value">¥11,157.40</div>
+            <div class="balance-row"><div><span>收入</span><strong>¥18,000.00</strong></div><div><span>支出</span><strong id="expense-value">¥6,842.60</strong></div></div>
+          </div>
+          <div class="quick-label"><h3>记一笔</h3><span>保存前均可确认</span></div>
+          <div class="quick-actions">
+            <button class="quick-action" data-open="manual"><span class="qa-icon"><svg class="icon"><use href="#i-plus"/></svg></span><span>手动</span></button>
+            <button class="quick-action" data-open="text"><span class="qa-icon"><svg class="icon"><use href="#i-text"/></svg></span><span>一句话</span></button>
+            <button class="quick-action" data-open="ocr"><span class="qa-icon"><svg class="icon"><use href="#i-camera"/></svg></span><span>拍小票</span></button>
+          </div>
+          <div class="budget-card">
+            <div class="budget-top"><span>本月总预算</span><strong id="budget-amount">¥6,842.60 / ¥8,000</strong></div>
+            <div class="progress"><span id="budget-progress" style="width:85.5%"></span></div>
+            <div class="budget-foot"><span id="budget-percent">已使用 85.5%</span><span id="budget-left">剩余 ¥1,157.40</span></div>
+          </div>
+          <div class="section-mini">
+            <div class="section-mini-head"><h3>最近账单</h3><button class="text-btn" data-tab-target="bills">全部账单</button></div>
+            <div class="transaction-list" id="home-transactions">
+              <button class="transaction" data-detail="午餐" data-amount="35.00" data-meta="餐饮 · 微信 · 今天 12:18"><span class="tx-icon">餐</span><span><span class="tx-title">午餐</span><span class="tx-meta">餐饮 · 微信</span></span><span class="tx-amount">-¥35.00</span></button>
+              <button class="transaction" data-detail="地铁" data-amount="6.00" data-meta="交通 · 支付宝 · 今天 08:42"><span class="tx-icon">行</span><span><span class="tx-title">地铁</span><span class="tx-meta">交通 · 支付宝</span></span><span class="tx-amount">-¥6.00</span></button>
+              <button class="transaction" data-detail="生鲜超市" data-amount="236.50" data-meta="居家 · 微信 · 昨天 18:20"><span class="tx-icon">家</span><span><span class="tx-title">生鲜超市</span><span class="tx-meta">居家 · 微信</span></span><span class="tx-amount">-¥236.50</span></button>
+            </div>
+          </div>
+        </section>
+        <section class="app-view" data-view="bills" aria-label="账单">
+          <div class="month-summary"><div><span>12 月支出</span><br><strong>¥6,842.60</strong></div><span>共 86 笔</span></div>
+          <div class="filter-row" aria-label="账单筛选">
+            <button class="filter-chip active" data-filter="all">全部</button><button class="filter-chip" data-filter="expense">支出</button><button class="filter-chip" data-filter="income">收入</button><button class="filter-chip" data-filter="transfer">转账</button>
+          </div>
+          <div class="date-group">今天 · 12 月 14 日</div>
+          <div class="transaction-list" id="bill-list">
+            <button class="transaction" data-kind="expense" data-detail="午餐" data-amount="35.00" data-meta="餐饮 · 微信 · 今天 12:18"><span class="tx-icon">餐</span><span><span class="tx-title">午餐</span><span class="tx-meta">餐饮 · 微信</span></span><span class="tx-amount">-¥35.00</span></button>
+            <button class="transaction" data-kind="expense" data-detail="地铁" data-amount="6.00" data-meta="交通 · 支付宝 · 今天 08:42"><span class="tx-icon">行</span><span><span class="tx-title">地铁</span><span class="tx-meta">交通 · 支付宝</span></span><span class="tx-amount">-¥6.00</span></button>
+            <button class="transaction" data-kind="transfer" data-detail="微信转入银行卡" data-amount="500.00" data-meta="转账 · 微信 → 银行卡 · 今天 07:30"><span class="tx-icon">转</span><span><span class="tx-title">微信转入银行卡</span><span class="tx-meta">转账 · 不计收支</span></span><span class="tx-amount">¥500.00</span></button>
+          </div>
+          <div class="date-group">12 月 13 日</div>
+          <div class="transaction-list">
+            <button class="transaction" data-kind="expense" data-detail="生鲜超市" data-amount="236.50" data-meta="居家 · 微信 · 昨天 18:20"><span class="tx-icon">家</span><span><span class="tx-title">生鲜超市</span><span class="tx-meta">居家 · 微信</span></span><span class="tx-amount">-¥236.50</span></button>
+            <button class="transaction" data-kind="income" data-detail="项目奖金" data-amount="2000.00" data-meta="奖金 · 银行卡 · 昨天 10:00"><span class="tx-icon">奖</span><span><span class="tx-title">项目奖金</span><span class="tx-meta">奖金 · 银行卡</span></span><span class="tx-amount income">+¥2,000.00</span></button>
+          </div>
+          <div class="local-note">转账单独展示，不计入收入和支出；删除后先进入回收站。</div>
+        </section>
+        <section class="app-view" data-view="insights" aria-label="洞察">
+          <div class="ai-hero">
+            <div class="ai-kicker"><svg class="icon" style="width:16px;height:16px"><use href="#i-spark"/></svg>本地规则生成 · 可复核</div>
+            <h3>餐饮增加，主要来自聚餐，不是日常三餐。</h3>
+            <p>本月餐饮 ¥2,860，较近三个月均值增加 32%。其中 4 次聚餐合计 ¥1,120，日常午餐支出基本稳定。</p>
+            <button class="evidence-btn" data-open="evidence">查看 12 笔相关账单</button>
+          </div>
+          <div class="metric-grid"><div class="metric"><span>本月结余率</span><strong>62.0%</strong></div><div class="metric"><span>预算剩余</span><strong>¥1,157</strong></div></div>
+          <div class="bars"><h3>支出分类</h3>
+            <div class="bar-row"><span>餐饮</span><div class="bar-track"><span style="width:88%"></span></div><strong>2,860</strong></div>
+            <div class="bar-row"><span>居家</span><div class="bar-track"><span style="width:62%"></span></div><strong>2,010</strong></div>
+            <div class="bar-row"><span>交通</span><div class="bar-track"><span style="width:27%"></span></div><strong>862</strong></div>
+            <div class="bar-row"><span>其他</span><div class="bar-track"><span style="width:35%"></span></div><strong>1,110.6</strong></div>
+          </div>
+          <div class="insight-card"><div class="ai-kicker">可执行建议</div><p style="font-size:12px;margin:8px 0 0">将聚餐单独设置为每月 ¥800 预算，比统一压缩全部餐饮更容易执行。</p></div>
+          <div class="local-note">金额与对比由本地程序计算；增强 AI 只负责解释，不直接改写账单或预算。</div>
+        </section>
+        <section class="app-view" data-view="settings" aria-label="我的">
+          <div class="privacy-hero"><svg class="icon"><use href="#i-lock"/></svg><h3>账本只属于你</h3><p>本地加密存储 · 无账号 · 离线可用</p></div>
+          <div class="setting-card">
+            <div class="setting-row"><span><strong>增强 AI 分析</strong><small>默认关闭，开启前预览发送范围</small></span><button class="switch" id="ai-switch" role="switch" aria-checked="false" aria-label="增强 AI 分析"></button></div>
+            <button class="setting-row" data-open="privacy"><span><strong>AI 数据预览</strong><small>确认哪些信息会离开本机</small></span><span class="setting-value">查看 ›</span></button>
+          </div>
+          <div class="setting-card">
+            <button class="setting-row" data-action="generic"><span><strong>账户与分类</strong><small>4 个账户 · 10 个支出分类</small></span><span class="setting-value">管理 ›</span></button>
+            <button class="setting-row" data-action="generic"><span><strong>预算与周期账单</strong><small>总预算 ¥8,000</small></span><span class="setting-value">设置 ›</span></button>
+            <button class="setting-row" data-action="backup"><span><strong>备份与恢复</strong><small>本地加密备份 · CSV 导出</small></span><span class="setting-value">去备份 ›</span></button>
+          </div>
+          <div class="setting-card">
+            <button class="setting-row" data-action="lock"><span><strong>应用锁</strong><small>使用系统生物识别能力</small></span><span class="setting-value">已开启</span></button>
+            <button class="setting-row" data-action="generic"><span><strong>回收站</strong><small>删除的账单可恢复</small></span><span class="setting-value">0 项 ›</span></button>
+          </div>
+        </section>
+      </div>
+      <nav class="bottom-nav" aria-label="主导航">
+        <button class="nav-btn active" data-tab="home"><svg class="icon"><use href="#i-home"/></svg><span>首页</span></button>
+        <button class="nav-btn" data-tab="bills"><svg class="icon"><use href="#i-list"/></svg><span>账单</span></button>
+        <button class="nav-btn" data-tab="insights"><svg class="icon"><use href="#i-chart"/></svg><span>洞察</span></button>
+        <button class="nav-btn" data-tab="settings"><svg class="icon"><use href="#i-user"/></svg><span>我的</span></button>
+      </nav>
+      <div class="sheet-backdrop" id="sheet-backdrop">
+        <section class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+          <div class="sheet-handle"></div>
+          <div class="sheet-head"><h3 id="sheet-title">记一笔</h3><button class="sheet-close" aria-label="关闭" id="sheet-close">×</button></div>
+          <div class="sheet-panel" data-sheet="manual">
+            <div class="type-segment"><button class="active" data-type="支出">支出</button><button data-type="收入">收入</button><button data-type="转账">转账</button></div>
+            <div class="field" style="margin-top:0"><label for="manual-amount">金额</label><input class="amount-input" id="manual-amount" type="number" min="0" step="0.01" value="35.00" inputmode="decimal"></div>
+            <div class="field-grid"><div class="field"><label for="manual-category">分类</label><select id="manual-category"><option>餐饮</option><option>交通</option><option>居家</option><option>购物</option><option>其他支出</option></select></div><div class="field"><label for="manual-account">账户</label><select id="manual-account"><option>微信</option><option>支付宝</option><option>银行卡</option><option>现金</option></select></div></div>
+            <div class="field"><label for="manual-note">备注</label><input id="manual-note" value="午餐" maxlength="30"></div>
+            <button class="primary-btn" id="manual-save">确认保存</button>
+          </div>
+          <div class="sheet-panel" data-sheet="text">
+            <div class="field"><label for="text-entry">用一句话描述消费</label><textarea id="text-entry">午餐 35 元，微信支付</textarea></div>
+            <button class="secondary-btn" id="parse-btn">解析为账单草稿</button>
+            <div class="parse-result" id="parse-result"><div class="confidence">本地规则解析 · 请确认</div><div class="result-line"><span>类型 / 金额</span><strong>支出 · ¥35.00</strong></div><div class="result-line"><span>分类 / 账户</span><strong>餐饮 · 微信</strong></div><div class="result-line"><span>备注</span><strong id="parsed-note">午餐</strong></div><button class="primary-btn" id="text-save">确认保存</button></div>
+          </div>
+          <div class="sheet-panel" data-sheet="ocr">
+            <div class="receipt-sample">知味餐厅<br>12 月 14 日 12:18<br>----------------<br>午餐套餐 × 1<br>合计：¥35.00<br>微信支付</div>
+            <button class="secondary-btn" id="ocr-btn">识别这张示例小票</button>
+            <div class="receipt-result" id="ocr-result"><div class="confidence">OCR 完成 · 金额置信度 98%</div><div class="result-line"><span>商户 / 金额</span><strong>知味餐厅 · ¥35.00</strong></div><div class="result-line"><span>时间 / 支付</span><strong>今天 12:18 · 微信</strong></div><div class="result-line"><span>建议分类</span><strong>餐饮 / 三餐</strong></div><button class="primary-btn" id="ocr-save">确认识别结果并保存</button></div>
+          </div>
+          <div class="sheet-panel" data-sheet="evidence">
+            <div class="local-note" style="margin:0 0 10px">结论：餐饮环比增长 32%，主要由聚餐贡献。以下仅展示证据样例。</div>
+            <button class="transaction" data-detail="朋友聚餐" data-amount="360.00" data-meta="餐饮/聚餐 · 微信 · 12 月 12 日"><span class="tx-icon">聚</span><span><span class="tx-title">朋友聚餐</span><span class="tx-meta">12 月 12 日 · 餐饮/聚餐</span></span><span class="tx-amount">-¥360.00</span></button>
+            <button class="transaction" data-detail="客户餐叙" data-amount="320.00" data-meta="餐饮/聚餐 · 银行卡 · 12 月 8 日"><span class="tx-icon">聚</span><span><span class="tx-title">客户餐叙</span><span class="tx-meta">12 月 8 日 · 餐饮/聚餐</span></span><span class="tx-amount">-¥320.00</span></button>
+            <button class="transaction" data-detail="家庭聚餐" data-amount="280.00" data-meta="餐饮/聚餐 · 微信 · 12 月 3 日"><span class="tx-icon">聚</span><span><span class="tx-title">家庭聚餐</span><span class="tx-meta">12 月 3 日 · 餐饮/聚餐</span></span><span class="tx-amount">-¥280.00</span></button>
+            <div class="local-note">完整证据共 12 笔：4 笔聚餐＋8 笔日常餐饮。金额与分组可回到账单核对。</div>
+          </div>
+          <div class="sheet-panel" data-sheet="privacy">
+            <p style="font-size:12px;color:var(--muted)">仅在开启增强 AI 并主动发起分析时发送。默认采用最小数据集。</p>
+            <ul class="privacy-list"><li>本月收入、支出和分类汇总</li><li>预算金额与周期对比结果</li><li>你主动提交的问题文本</li><li class="excluded">不发送小票和凭证图片</li><li class="excluded">不发送完整备注、精确时间和账户标识</li></ul>
+            <button class="primary-btn" id="privacy-enable">理解并开启增强 AI</button><button class="secondary-btn" id="privacy-cancel">保持关闭</button>
+          </div>
+          <div class="sheet-panel" data-sheet="detail">
+            <div class="detail-amount" id="detail-amount">-¥35.00</div>
+            <div class="result-line"><span>项目</span><strong id="detail-title">午餐</strong></div><div class="result-line"><span>账单信息</span><strong id="detail-meta" style="text-align:right;max-width:65%">餐饮 · 微信</strong></div><div class="result-line"><span>来源</span><strong>手动记账</strong></div>
+            <button class="secondary-btn" data-action="generic">编辑账单</button><button class="secondary-btn" data-action="recycle">移入回收站</button>
+          </div>
+        </section>
+      </div>
+      <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    </div>
+  </div>
+  <aside class="review-panel">
+    <section class="review-intro"><p class="eyebrow">M0 · SCOPE LOCK</p><h2>先确认“不做什么”，再进入开发。</h2><p>本阶段交付可操作原型、默认分类、核心数据模型和 AI 隐私边界，不产出鸿蒙业务代码。</p><div class="review-stats"><div><strong>4</strong><span>主页面</span></div><div><strong>3</strong><span>记账入口</span></div><div><strong>6</strong><span>核心链路</span></div></div></section>
+    <section class="review-card"><h3>本次请重点体验</h3><div class="flow-list"><div class="flow-item"><b>01 · 快速记账</b>手动输入金额并保存</div><div class="flow-item"><b>02 · 智能草稿</b>一句话解析后再确认</div><div class="flow-item"><b>03 · 小票识别</b>查看 OCR 结果与置信度</div><div class="flow-item"><b>04 · 结论追溯</b>从 AI 洞察打开证据</div><div class="flow-item"><b>05 · 隐私预览</b>开启前看清发送范围</div><div class="flow-item"><b>06 · 账户口径</b>转账不计入收支</div></div></section>
+    <section class="review-card"><h3>已采用的四项决策</h3><ul class="check-list"><li>个人本地账本，不做登录和共享</li><li>本地统计＋可选云端增强 AI</li><li>手动＋一句话＋拍照，结果均需确认</li><li>简单个人记账＋转账/退款</li></ul></section>
+    <section class="review-card review-warning"><h3>原型边界</h3><p>页面中的解析、OCR 和 AI 内容均为固定演示，用于确认交互，并不代表真实模型准确率。数据不会持久保存，也不会上传。</p></section>
+  </aside>
+</section>
+<section class="reveal block-card" id="decisions"><h2>1. 已锁定的产品决策</h2><div class="table-wrap"><table><thead><tr><th>决策项</th><th>M0 结论</th></tr></thead><tbody><tr><td>使用对象</td><td>个人单用户，不做登录，不做家庭共享</td></tr><tr><td>数据归属</td><td>原始账单默认仅保存在本机</td></tr><tr><td>核心记账</td><td>支出、收入、转账、退款；转账不计收支，退款关联原账单</td></tr><tr><td>录入方式</td><td>手动、一句话解析、小票 OCR；识别结果必须经用户确认</td></tr><tr><td>AI 方式</td><td>本地统计始终可用；云端增强 AI 默认关闭，按次展示发送范围</td></tr><tr><td>首版不做</td><td>自动读取支付短信/通知、云同步、家庭共享、投资理财、专业复式记账</td></tr></tbody></table></div></section>
+<section class="reveal block-card" id="flows"><h2>2. 原型覆盖的六条核心链路</h2><ol><li>首页查看本月结余、预算进度和最近账单。</li><li>手动新增一笔支出，并选择分类、账户和日期。</li><li>输入“午餐 35 元，微信支付”，解析为账单草稿后确认。</li><li>选择示例小票，查看 OCR 结果和识别置信度后确认。</li><li>在洞察页查看异常原因，并追溯到相关账单。</li><li>在我的页面预览增强 AI 将发送的数据，再决定是否启用。</li></ol></section>
+<section class="reveal block-card" id="categories"><h2>3. 默认分类体系</h2><p>支出采用“一级分类＋可选二级分类”。首版只提供够用的默认集合，用户可增删和排序。</p><div class="table-wrap"><table><thead><tr><th>一级分类</th><th>默认二级分类</th></tr></thead><tbody><tr><td>餐饮</td><td>三餐、咖啡饮品、聚餐、外卖</td></tr><tr><td>交通</td><td>公交地铁、打车、加油、停车、火车机票</td></tr><tr><td>居家</td><td>房租物业、水电燃气、日用品、家具家装</td></tr><tr><td>购物</td><td>服饰、数码、美妆、其他购物</td></tr><tr><td>娱乐</td><td>电影演出、游戏、旅行、运动</td></tr><tr><td>医疗</td><td>药品、门诊、体检、保险</td></tr><tr><td>教育</td><td>课程、书籍、培训</td></tr><tr><td>人情</td><td>礼物、红包、请客</td></tr><tr><td>通讯订阅</td><td>手机宽带、视频音乐、软件会员</td></tr><tr><td>其他支出</td><td>待分类</td></tr></tbody></table></div><p>收入默认分类：工资、奖金、兼职、其他收入。退款不作为收入，而是冲减原支出分类。</p></section>
+<section class="reveal block-card" id="model"><h2>4. 核心数据模型</h2><div class="table-wrap"><table><thead><tr><th>实体</th><th>关键字段</th><th>说明</th></tr></thead><tbody><tr><td>Transaction 账单</td><td>id、type、amount、occurred_at、category_id、account_id、merchant、note、refund_of_id、transfer_id、source、created_at、updated_at、deleted_at</td><td>type 为 expense/income/transfer/refund；软删除进入回收站</td></tr><tr><td>Account 账户</td><td>id、name、type、initial_balance、current_balance、include_in_total、archived_at</td><td>支持现金、银行卡、微信、支付宝等手工账户</td></tr><tr><td>Category 分类</td><td>id、kind、parent_id、name、icon、sort_order、is_custom、archived_at</td><td>kind 区分支出/收入；最多两级</td></tr><tr><td>Budget 预算</td><td>id、period、category_id、amount、alert_threshold、enabled</td><td>category_id 为空表示总预算</td></tr><tr><td>RecurringRule 周期规则</td><td>id、template_json、frequency、next_run_at、end_at、enabled</td><td>到点生成待确认草稿，不静默改余额</td></tr><tr><td>Attachment 附件</td><td>id、transaction_id、local_uri、mime_type、ocr_status、created_at</td><td>凭证图片默认只存本地</td></tr><tr><td>AnalysisSnapshot 分析快照</td><td>id、period、statistics_json、insight_json、model_mode、created_at</td><td>保存计算口径和 AI 结果，便于复核</td></tr><tr><td>Setting 设置</td><td>key、value</td><td>保存应用锁、AI 开关、隐私偏好等非账单设置</td></tr></tbody></table></div><p>金额在实现时使用“分”为单位的整数，禁止浮点数直接记账。所有时间同时保存本地发生时间与必要的时区信息。</p></section>
+<section class="reveal block-card" id="rules"><h2>5. 必须统一的记账口径</h2><ul><li>账户间转账生成一组关联记录，只改变账户余额，不改变收入、支出和净资产。</li><li>退款通过 refund_of_id 关联原支出，优先冲减原分类；找不到原账单时由用户选择分类。</li><li>删除账单进入回收站，恢复后重新计算账户余额和报表。</li><li>修改金额、类型、账户或时间必须事务化更新相关汇总。</li><li>月度结余＝收入－支出；转账和退款不重复计入。</li><li>AI 只能读取统计结果或经授权的必要字段，不能直接执行数据库写操作。</li></ul></section>
+<section class="reveal block-card" id="privacy-spec"><h2>6. AI 与隐私边界</h2><div class="table-wrap"><table><thead><tr><th>能力</th><th>默认运行位置</th><th>云端增强开启后</th></tr></thead><tbody><tr><td>收支合计、趋势、分类占比、预算进度</td><td>本地</td><td>仍由本地计算</td></tr><tr><td>周期对比、超支阈值、重复账单候选</td><td>本地规则</td><td>仍由本地计算</td></tr><tr><td>一句话记账</td><td>本地规则优先</td><td>用户确认后可发送当前输入文本</td></tr><tr><td>小票 OCR</td><td>优先使用设备能力</td><td>不默认上传凭证图片</td></tr><tr><td>周报/月报文字解释</td><td>本地模板</td><td>发送汇总指标，生成更自然的解释</td></tr><tr><td>消费归因与建议</td><td>本地规则给出基础提示</td><td>只发送用户确认的必要账单字段或汇总数据</td></tr><tr><td>自然语言查账</td><td>本地解析常见查询</td><td>发送问题及回答问题所需的最小数据集</td></tr></tbody></table></div><p>云端请求前必须展示数据预览；默认排除附件、完整备注、精确时间和账户标识。关闭增强 AI 后，记账、报表、备份和基础分析不受影响。</p></section>
+<section class="reveal block-card" id="acceptance"><h2>7. M0 验收清单</h2><ul><li>四个主页面可以互相切换，主要按钮都有明确反馈。</li><li>三种记账入口都经过“账单草稿确认”，没有静默入账。</li><li>转账、退款、回收站的业务口径已经写明。</li><li>AI 异常结论能够打开相关账单证据。</li><li>增强 AI 默认关闭，用户可以预览发送范围。</li><li>原型在桌面和手机浏览器均可浏览；输入仅用于演示，刷新后不保留。</li><li>M0 不验证真实 OCR 准确率、模型质量、鸿蒙 API 兼容性和数据库性能，这些进入后续阶段验收。</li></ul></section>
+<footer>有余记账（youyu）· M0 原型确认稿 · 2026-12-14</footer>
+</main>
+<script>
+(function () {
+  var backdrop = document.getElementById('sheet-backdrop');
+  var sheetTitle = document.getElementById('sheet-title');
+  var toastTimer;
+  var expenseCents = 684260;
+  var incomeCents = 1800000;
+  var currentType = '支出';
+  var titles = { home: ['有余记账', '12 月 · 本地账本'], bills: ['账单', '每一笔都可追溯'], insights: ['洞察', '本地统计 · 可选增强 AI'], settings: ['我的', '隐私与账本管理'] };
+  function money(cents) { return (cents / 100).toLocaleString('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+  function toast(message) { var el = document.getElementById('toast'); el.textContent = message; el.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(function(){ el.classList.remove('show'); }, 1900); }
+  function switchTab(name) {
+    document.querySelectorAll('.app-view').forEach(function(v){ v.classList.toggle('active', v.getAttribute('data-view') === name); });
+    document.querySelectorAll('.nav-btn').forEach(function(b){ b.classList.toggle('active', b.getAttribute('data-tab') === name); });
+    document.getElementById('app-title').textContent = titles[name][0];
+    document.getElementById('app-subtitle').textContent = titles[name][1];
+    document.getElementById('app-scroll').scrollTop = 0;
+  }
+  function openSheet(name) {
+    document.querySelectorAll('.sheet-panel').forEach(function(p){ p.classList.toggle('active', p.getAttribute('data-sheet') === name); });
+    var map = { manual: '手动记账', text: '一句话记账', ocr: '拍照记账', evidence: '结论依据', privacy: '增强 AI 数据预览', detail: '账单详情' };
+    sheetTitle.textContent = map[name] || '有余记账';
+    backdrop.classList.add('open');
+  }
+  function closeSheet() { backdrop.classList.remove('open'); }
+  function updateTotals() {
+    var remaining = incomeCents - expenseCents;
+    var budgetLeft = 800000 - expenseCents;
+    var percent = expenseCents / 800000 * 100;
+    document.getElementById('balance-value').textContent = '¥' + money(remaining);
+    document.getElementById('expense-value').textContent = '¥' + money(expenseCents);
+    document.getElementById('budget-amount').textContent = '¥' + money(expenseCents) + ' / ¥8,000';
+    document.getElementById('budget-progress').style.width = Math.min(percent, 100) + '%';
+    document.getElementById('budget-percent').textContent = '已使用 ' + percent.toFixed(1) + '%';
+    document.getElementById('budget-left').textContent = '剩余 ¥' + money(Math.max(budgetLeft, 0));
+  }
+  function makeTransaction(title, category, account, amount, type) {
+    var button = document.createElement('button');
+    button.className = 'transaction';
+    button.setAttribute('data-detail', title);
+    button.setAttribute('data-amount', amount);
+    button.setAttribute('data-kind', type === '收入' ? 'income' : (type === '转账' ? 'transfer' : 'expense'));
+    button.setAttribute('data-meta', category + ' · ' + account + ' · 刚刚');
+    var icon = document.createElement('span'); icon.className = 'tx-icon'; icon.textContent = category.charAt(0);
+    var middle = document.createElement('span');
+    var name = document.createElement('span'); name.className = 'tx-title'; name.textContent = title;
+    var meta = document.createElement('span'); meta.className = 'tx-meta'; meta.textContent = category + ' · ' + account;
+    middle.appendChild(name); middle.appendChild(meta);
+    var value = document.createElement('span'); value.className = 'tx-amount' + (type === '收入' ? ' income' : '');
+    value.textContent = (type === '收入' ? '+¥' : (type === '转账' ? '¥' : '-¥')) + amount;
+    button.appendChild(icon); button.appendChild(middle); button.appendChild(value);
+    return button;
+  }
+  function saveDemo(title, category, account, amount, type) {
+    var number = Number(amount);
+    var kind = type || '支出';
+    if (!number || number <= 0) { toast('请输入有效金额'); return; }
+    if (kind === '收入') incomeCents += Math.round(number * 100);
+    else if (kind === '支出') expenseCents += Math.round(number * 100);
+    updateTotals();
+    var tx = makeTransaction(title || '未命名账单', category, account, number.toFixed(2), kind);
+    document.getElementById('home-transactions').prepend(tx);
+    closeSheet(); switchTab('home');
+    toast(kind === '转账' ? '转账已保存 · 不计入收支' : '已保存到演示账本');
+  }
+  document.querySelectorAll('[data-tab]').forEach(function(b){ b.addEventListener('click', function(){ switchTab(b.getAttribute('data-tab')); }); });
+  document.querySelectorAll('[data-tab-target]').forEach(function(b){ b.addEventListener('click', function(){ switchTab(b.getAttribute('data-tab-target')); }); });
+  document.querySelectorAll('[data-open]').forEach(function(b){ b.addEventListener('click', function(){ openSheet(b.getAttribute('data-open')); }); });
+  document.getElementById('sheet-close').addEventListener('click', closeSheet);
+  backdrop.addEventListener('click', function(e){ if (e.target === backdrop) closeSheet(); });
+  document.addEventListener('keydown', function(e){ if (e.key === 'Escape') closeSheet(); });
+  document.querySelectorAll('[data-type]').forEach(function(b){ b.addEventListener('click', function(){ currentType = b.getAttribute('data-type'); document.querySelectorAll('[data-type]').forEach(function(x){ x.classList.toggle('active', x === b); }); if (currentType === '转账') toast('转账只改变账户余额，不计入收支'); }); });
+  document.getElementById('manual-save').addEventListener('click', function(){ saveDemo(document.getElementById('manual-note').value, document.getElementById('manual-category').value, document.getElementById('manual-account').value, document.getElementById('manual-amount').value, currentType); });
+  document.getElementById('parse-btn').addEventListener('click', function(){ var text = document.getElementById('text-entry').value.trim(); if (!text) { toast('请先输入一句话'); return; } document.getElementById('parsed-note').textContent = text.split(/\s|\d/)[0] || '午餐'; document.getElementById('parse-result').classList.add('visible'); });
+  document.getElementById('text-save').addEventListener('click', function(){ saveDemo(document.getElementById('parsed-note').textContent, '餐饮', '微信', '35.00'); });
+  document.getElementById('ocr-btn').addEventListener('click', function(){ document.getElementById('ocr-result').classList.add('visible'); });
+  document.getElementById('ocr-save').addEventListener('click', function(){ saveDemo('知味餐厅', '餐饮', '微信', '35.00'); });
+  document.getElementById('ai-switch').addEventListener('click', function(){ if (document.getElementById('ai-switch').classList.contains('on')) { document.getElementById('ai-switch').classList.remove('on'); document.getElementById('ai-switch').setAttribute('aria-checked', 'false'); toast('增强 AI 已关闭'); } else { openSheet('privacy'); } });
+  document.getElementById('privacy-enable').addEventListener('click', function(){ document.getElementById('ai-switch').classList.add('on'); document.getElementById('ai-switch').setAttribute('aria-checked', 'true'); closeSheet(); toast('增强 AI 已开启 · 仅演示状态'); });
+  document.getElementById('privacy-cancel').addEventListener('click', function(){ closeSheet(); toast('继续保持本地模式'); });
+  document.getElementById('phone').addEventListener('click', function(e){ var tx = e.target.closest('[data-detail]'); if (tx) { document.getElementById('detail-title').textContent = tx.getAttribute('data-detail'); document.getElementById('detail-amount').textContent = (tx.querySelector('.tx-amount.income') ? '+¥' : (tx.getAttribute('data-kind') === 'transfer' ? '¥' : '-¥')) + Number(tx.getAttribute('data-amount')).toFixed(2); document.getElementById('detail-meta').textContent = tx.getAttribute('data-meta'); openSheet('detail'); } });
+  document.querySelectorAll('[data-filter]').forEach(function(b){ b.addEventListener('click', function(){ var filter = b.getAttribute('data-filter'); document.querySelectorAll('[data-filter]').forEach(function(x){ x.classList.toggle('active', x === b); }); document.querySelectorAll('#bill-list [data-kind], .app-view[data-view="bills"] .transaction-list [data-kind]').forEach(function(tx){ tx.style.display = (filter === 'all' || tx.getAttribute('data-kind') === filter) ? 'grid' : 'none'; }); }); });
+  document.querySelectorAll('[data-action]').forEach(function(b){ b.addEventListener('click', function(){ var action = b.getAttribute('data-action'); if (action === 'lock') toast('本地账本已加密 · 应用锁已开启'); else if (action === 'backup') toast('M1 将验证加密备份与真实恢复'); else if (action === 'recycle') { closeSheet(); toast('演示：账单已移入回收站'); } else toast('该入口已纳入 M1 信息架构'); }); });
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var els = document.querySelectorAll('.reveal');
+  if (reduce || !('IntersectionObserver' in window)) { els.forEach(function(el){ el.classList.add('in'); }); }
+  else { var io = new IntersectionObserver(function(entries){ entries.forEach(function(entry){ if (entry.isIntersecting) { entry.target.classList.add('in'); io.unobserve(entry.target); } }); }, { threshold: .08 }); els.forEach(function(el){ io.observe(el); }); }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,31 @@
+# HarmonyOS / DevEco Studio 本机缓存与构建产物
+.hvigor/
+.idea/
+.preview/
+build/
+oh_modules/
+*.hap
+*.app
+*.hsp
+*.har
+
+# 签名材料与凭据（绝不要提交到仓库）
+.sign/
+.signing/
+local.properties
+*.p12
+*.p7b
+*.cer
+*.csr
+*.jks
+*.keystore
+
+# 本地文档（不上传仓库）
+上架华为应用市场操作清单.md
+GitHub上传操作指南.md
+
+# 系统与临时文件
+.DS_Store
+Thumbs.db
+*.log
+*.tmp

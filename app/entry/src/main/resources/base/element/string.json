@@ -1,0 +1,6 @@
+{
+  "string": [
+    { "name": "module_desc", "value": "有余记账主模块" },
+    { "name": "entry_ability_desc", "value": "有余记账入口" }
+  ]
+}

@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="有余记账 logo：会游的铜钱">
+  <title>有余记账 · 鱼币徽章</title>
+  <defs>
+    <linearGradient id="yu-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#64C2FF"/>
+      <stop offset="0.52" stop-color="#3A8BF8"/>
+      <stop offset="1" stop-color="#2B62E0"/>
+    </linearGradient>
+    <mask id="yu-cut">
+      <!-- 白色保留，黑色为圆角方孔 -->
+      <rect width="512" height="512" rx="118" fill="#FFFFFF"/>
+      <rect x="201.5" y="232.9" width="46.0" height="46.0" rx="12.0" fill="#000000"/>
+    </mask>
+  </defs>
+
+  <rect width="512" height="512" rx="118" fill="url(#yu-bg)"/>
+
+  <g fill="#FFFFFF" mask="url(#yu-cut)">
+    <!-- 鱼身 = 铜钱 -->
+    <ellipse cx="224.5" cy="255.9" rx="114.0" ry="98.0"/>
+    <!-- 圆润鲸尾 -->
+    <path d="M304.5 255.9 C322.9 239.8 348.2 216.8 371.2 189.2 C382.7 173.1 403.4 177.7 401.1 198.4 C394.2 228.3 385.0 246.7 373.5 255.9 C385.0 265.1 394.2 283.5 401.1 313.4 C403.4 334.0 382.7 338.6 371.2 322.6 C348.2 294.9 322.9 271.9 304.5 255.9 Z"/>
+  </g>
+
+  <!-- 琥珀色鱼眼与高光 -->
+  <circle cx="276.5" cy="213.9" r="15.0" fill="#FFC15E"/>
+  <circle cx="271.2" cy="208.7" r="3.9" fill="#FFFFFF" opacity="0.92"/>
+</svg>

@@ -1,0 +1,13 @@
+{
+  "modelVersion": "6.0.1",
+  "dependencies": {},
+  "execution": {
+    "parallel": true
+  },
+  "logging": {
+    "level": "info"
+  },
+  "debugging": {
+    "stacktrace": false
+  }
+}
