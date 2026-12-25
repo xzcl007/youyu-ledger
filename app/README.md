@@ -16,7 +16,7 @@
 >
 > 命令行复现：`DEVECO_SDK_HOME="<DevEco Studio 安装目录>/sdk" "<DevEco Studio 安装目录>/tools/hvigor/bin/hvigorw" --mode module -p module=entry@default -p product=default assembleHap --no-daemon`（把尖括号部分换成本机路径）
 
-## 一·五、品牌与视觉
+## 二、品牌与视觉
 
 - 名称：**有余记账**（youyu）——取自「年年有余」，logo 是一枚会游的铜钱（圆钱方孔 + 圆润鲸尾 + 琥珀鱼眼）。
 - 品牌资产：`brand/logo.svg`、`brand/logo-1024.png`、`brand/logo-512.png`，由 `brand/make_logo.py` 生成；App 图标为 `app_icon.png`。
@@ -24,7 +24,7 @@
 - 主色：蓝青 `#2E7CF6`（深 `#1B5FD0` / 浅 `#E8F2FF`）；页面底色 `#F5F9FF`；点缀琥珀橙 `#FFAD4D`。
 - 语义色：支出珊瑚红 `#EF5F4C`、收入翡翠绿 `#12B886`、正文 `#16233A`、次要文字 `#607089`、分隔线 `#D6E4F7`。
 
-## 二、运行方式
+## 三、运行方式
 
 1. 用 DevEco Studio 26 打开 `app/` 目录。
 2. 等待工程同步完成；如提示 hvigor / modelVersion 不一致，按 IDE 推荐版本更新。
@@ -32,7 +32,7 @@
 4. 选择 `entry` 模块，点击 Run 安装。
 5. 首次进入会初始化默认分类、账户与设置；应用锁默认关闭。
 
-## 三、已实现范围
+## 四、已实现范围
 
 ### M1 可靠账本
 
@@ -69,7 +69,7 @@
 - 应用锁与账本加密；适配手机/平板布局。
 - 服务卡片、小艺入口、深色模式与字体大小回归留待真机阶段继续完善。
 
-## 四、关键业务规则
+## 五、关键业务规则
 
 | 规则 | 实现位置 |
 |---|---|
@@ -82,7 +82,7 @@
 | 云端请求默认关闭，发送前可预览 | `Index.ets` 隐私面板 / `AiGateway.buildPayload` |
 | 备份不导出应用锁 PIN 与 AI API Key | `LedgerRepository.backupJson` |
 
-## 五、目录结构
+## 六、目录结构
 
 ```text
 app/
@@ -100,7 +100,7 @@ app/
 └── oh-package.json5                依赖声明
 ```
 
-## 六、真机验证清单
+## 七、真机验证清单
 
 - [x] DevEco Studio 26 / hvigor 6.26.22 执行 `assembleHap`：**BUILD SUCCESSFUL**（仅剩 WARN：PhotoViewPicker 弃用、未配置签名故产出 unsigned HAP）。
 - [ ] 配置签名后在 Mate 80 真机运行通过。
@@ -120,7 +120,7 @@ app/
 - [ ] 设置 PIN 后冷启动需要解锁。
 - [ ] Mate 80 深色模式、大字体、后台恢复后页面不异常。
 
-## 七、明确未做
+## 八、明确未做
 
 - 不读取支付短信或其他 App 通知。
 - 不做登录、家庭共享、多设备云同步、专业复式记账。
