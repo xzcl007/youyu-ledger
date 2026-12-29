@@ -52,6 +52,7 @@ struct Index {
   private backupService: BackupService = new BackupService();
   private ocrService: OcrService = new OcrService();
 
+  @State writingFile: boolean = false;
   @State ready: boolean = false;
   @State initError: string = '';
   @State locked: boolean = false;
@@ -652,20 +653,33 @@ struct Index {
           Row({ space: 8 }) {
             Button('本地备份').height(34).fontSize(12).backgroundColor(ACCENT)
               .fontColor('#FFFFFF').borderRadius(17)
+              .enabled(!this.writingFile)
               .onClick(async () => {
-                const path: string = await this.backupService.backup(this.repo, this.context);
-                await this.reload();
-                this.toast('备份已保存到应用文件目录');
+                this.writingFile = true;
+                try {
+                  await this.backupService.backup(this.repo, this.context);
+                  await this.reload();
+                  this.toast('备份已保存到应用文件目录');
+                } finally {
+                  this.writingFile = false;
+                }
               })
             Button('导出 CSV').height(34).fontSize(12).backgroundColor(ACCENT_SOFT)
               .fontColor(ACCENT_DARK).borderRadius(17)
+              .enabled(!this.writingFile)
               .onClick(async () => {
-                await this.backupService.exportCsv(this.repo, this.context);
-                this.toast('CSV 已导出到应用文件目录');
+                this.writingFile = true;
+                try {
+                  await this.backupService.exportCsv(this.repo, this.context);
+                  this.toast('CSV 已导出到应用文件目录');
+                } finally {
+                  this.writingFile = false;
+                }
               })
           }.margin({ top: 10 })
           Button('恢复最近备份').height(34).fontSize(12).backgroundColor(ACCENT_SOFT)
             .fontColor(ACCENT_DARK).borderRadius(17).margin({ top: 8 })
+            .enabled(!this.writingFile)
             .onClick(async () => {
               const files: string[] = this.backupService.listBackups(this.context).sort().reverse();
               if (files.length === 0) {
