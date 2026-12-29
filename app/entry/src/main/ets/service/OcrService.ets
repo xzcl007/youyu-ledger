@@ -20,19 +20,32 @@ export class OcrService {
       if (result.photoUris.length === 0) {
         return { text: '', confidence: 0, message: '未选择图片' };
       }
-      const uri: string = result.photoUris[0];
-      const file: fileIo.File = fileIo.openSync(uri, fileIo.OpenMode.READ_ONLY);
-      let pixelMap: image.PixelMap;
-      try {
-        const source: image.ImageSource = image.createImageSource(file.fd);
-        pixelMap = await source.createPixelMap();
-      } finally {
-        fileIo.closeSync(file);
-      }
-      return await this.recognizePixelMap(pixelMap);
+      return await this.recognizeUri(result.photoUris[0]);
     } catch (error) {
       const e: BusinessError = error as BusinessError;
       return { text: '', confidence: 0, message: `读取图片失败: ${e.code} ${e.message}` };
+    }
+  }
+
+  private async recognizeUri(uri: string): Promise<OcrOutcome> {
+    let pixelMap: image.PixelMap | undefined = undefined;
+    try {
+      const file: fileIo.File = await fileIo.open(uri, fileIo.OpenMode.READ_ONLY);
+      try {
+        const source: image.ImageSource = image.createImageSource(file.fd);
+        try {
+          pixelMap = await source.createPixelMap();
+        } finally {
+          await source.release();
+        }
+      } finally {
+        await fileIo.close(file);
+      }
+      return await this.recognizePixelMap(pixelMap);
+    } finally {
+      if (pixelMap !== undefined) {
+        await pixelMap.release();
+      }
     }
   }
 

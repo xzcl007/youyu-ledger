@@ -7,11 +7,11 @@ export class BackupService {
   async writeText(context: common.Context, fileName: string, content: string): Promise<string> {
     const path: string = `${context.filesDir}/${fileName}`;
     const flags: number = fileIo.OpenMode.CREATE | fileIo.OpenMode.READ_WRITE | fileIo.OpenMode.TRUNC;
-    const file: fileIo.File = fileIo.openSync(path, flags);
+    const file: fileIo.File = await fileIo.open(path, flags);
     try {
-      fileIo.writeSync(file.fd, content);
+      await fileIo.write(file.fd, content);
     } finally {
-      fileIo.closeSync(file);
+      await fileIo.close(file);
     }
     return path;
   }
